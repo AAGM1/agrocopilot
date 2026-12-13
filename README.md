@@ -62,7 +62,7 @@ flowchart LR
 - El pipeline completo y reproducible está en [recopilacion-datos-hakaton](https://github.com/AAGM1/recopilacion-datos-hakaton).
 
 ### ¿Por qué no usamos datos satelitales/reanálisis (ERA5)?
-Los comparamos contra las estaciones: correlación de apenas **r = 0.45** y errores de **hasta 50 %** en la lluvia de jun–sep. Una estación vecina da **r = 0.55 con 8 % de error**. Por eso todo sale de estaciones reales (ver `notebooks/anexo_era5.ipynb`).
+Antes de decidir, comparamos ERA5 (vía Open-Meteo) contra la estación CONAGUA de Zacatepec, 2015–2025. En temperatura coincide bien (r ≈ 0.85), pero en lluvia no: r = 0.35 en lluvia diaria y, en el total de junio–septiembre, r = 0.46 con un error medio de 20 % y de hasta 55 % en un año. Como el veredicto depende de unos cuantos cientos de milímetros, todo AgroCopilot usa estaciones reales y, donde no hay estación, las vecinas más cercanas.
 
 ## Modelo
 
@@ -92,7 +92,7 @@ La mejora con El Niño es modesta y supone conocer la fase del verano; sin pron�
 
 ```
 data/            CSV procesados (lluvia, estaciones por municipio, SIAP, cultivos, suelo)
-notebooks/       entrenar_temporal.ipynb (SageMaker), anexo_era5.ipynb
+notebooks/       entrenar_temporal.ipynb (SageMaker: entrenamiento y validación)
 sagemaker/       inference.py + modelo.json (código del endpoint)
 lambda/          lambda_function.py, construir_datos.py, desplegar.sh, datos.json
 web/             index.html (Amplify)
