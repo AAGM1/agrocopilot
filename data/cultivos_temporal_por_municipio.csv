@@ -1,0 +1,201 @@
+cvegeo,municipio,cultivo,unidad,anios_sembrado,sup_media_ha,rend_efectivo_medio,pct_siniestro_medio,precio_medio_mxn
+17001,Amacuzac,Sorgo grano,Tonelada,10,827.7,4.73,4.24,3853.43
+17001,Amacuzac,Maíz grano,Tonelada,10,537.9,3.51,4.88,4218.78
+17001,Amacuzac,Cacahuate,Tonelada,9,10.89,1.83,0.0,14732.38
+17001,Amacuzac,Yuca alimenticia,Tonelada,8,10.25,12.84,0.0,4220.22
+17002,Atlatlahucan,Maíz grano,Tonelada,10,1223.61,3.7,5.21,4752.57
+17002,Atlatlahucan,Tomate rojo (jitomate),Tonelada,10,591.03,24.02,0.0,5271.03
+17002,Atlatlahucan,Tomate verde,Tonelada,10,295.21,14.48,0.0,5031.4
+17002,Atlatlahucan,Sorgo grano,Tonelada,10,277.97,5.0,5.28,3993.1
+17002,Atlatlahucan,Pepino,Tonelada,10,225.74,20.33,0.0,4920.52
+17002,Atlatlahucan,Frijol,Tonelada,10,18.82,1.48,0.0,11869.86
+17002,Atlatlahucan,Chile verde,Tonelada,10,16.85,8.22,0.0,8053.05
+17002,Atlatlahucan,Cebolla,Tonelada,10,3.38,25.25,0.0,4869.45
+17003,Axochiapan,Sorgo grano,Tonelada,10,2656.5,5.04,0.16,4004.34
+17003,Axochiapan,Maíz grano,Tonelada,10,1251.36,4.84,0.0,4267.46
+17004,Ayala,Sorgo grano,Tonelada,10,2231.9,5.29,0.45,3992.28
+17004,Ayala,Maíz grano,Tonelada,10,1681.65,4.85,0.0,4336.47
+17004,Ayala,Cacahuate,Tonelada,9,20.17,2.19,0.0,18536.02
+17004,Ayala,Frijol,Tonelada,10,8.79,1.67,0.0,12704.15
+17004,Ayala,Cebolla,Tonelada,10,8.75,17.78,0.0,4414.85
+17004,Ayala,Sandía,Tonelada,10,6.09,20.13,0.0,4140.46
+17005,Coatlán del Río,Sorgo grano,Tonelada,10,511.7,4.67,0.05,4075.52
+17005,Coatlán del Río,Maíz grano,Tonelada,10,312.7,3.93,0.0,4396.62
+17005,Coatlán del Río,Chile verde,Tonelada,10,26.05,6.95,0.0,7192.75
+17005,Coatlán del Río,Cacahuate,Tonelada,9,13.56,1.83,0.0,13572.22
+17005,Coatlán del Río,Pepino,Tonelada,10,7.85,14.99,0.0,4567.59
+17006,Cuautla,Sorgo grano,Tonelada,10,1698.3,5.2,0.3,3947.12
+17006,Cuautla,Maíz grano,Tonelada,10,592.75,4.76,0.0,4279.59
+17006,Cuautla,Tomate verde,Tonelada,10,8.4,12.48,0.0,4973.68
+17006,Cuautla,Frijol,Tonelada,10,8.36,1.44,0.0,12499.66
+17007,Cuernavaca,Maíz grano,Tonelada,10,696.7,4.04,0.0,4266.97
+17007,Cuernavaca,Sorgo grano,Tonelada,10,157.5,5.25,0.0,3924.4
+17007,Cuernavaca,Frijol,Tonelada,10,122.75,1.44,0.0,12516.04
+17007,Cuernavaca,Tomate rojo (jitomate),Tonelada,10,37.85,24.67,0.0,6723.9
+17007,Cuernavaca,Gladiola,Gruesa,3,9.33,935.0,0.0,244.97
+17007,Cuernavaca,Calabacita,Tonelada,3,7.83,16.02,0.0,3747.05
+17007,Cuernavaca,Tomate verde,Tonelada,3,7.0,13.08,0.0,4990.73
+17008,Emiliano Zapata,Sorgo grano,Tonelada,10,111.1,4.85,0.0,4120.77
+17008,Emiliano Zapata,Maíz grano,Tonelada,10,86.2,3.56,0.0,4435.94
+17008,Emiliano Zapata,Frijol,Tonelada,10,11.77,1.23,0.0,11486.83
+17008,Emiliano Zapata,Calabacita,Tonelada,10,8.7,11.46,0.0,4284.85
+17008,Emiliano Zapata,Pepino,Tonelada,10,3.49,15.06,0.0,4531.33
+17009,Huitzilac,Avena forrajera en verde,Tonelada,10,1548.13,20.33,0.0,872.66
+17009,Huitzilac,Maíz grano,Tonelada,10,185.2,3.71,1.0,4430.5
+17009,Huitzilac,Papa,Tonelada,6,84.27,22.88,0.0,5858.81
+17009,Huitzilac,Haba grano,Tonelada,9,27.0,3.45,0.0,9209.99
+17009,Huitzilac,Haba verde,Tonelada,9,23.0,5.73,0.0,4644.26
+17010,Jantetelco,Sorgo grano,Tonelada,10,2786.0,5.08,0.3,4005.64
+17010,Jantetelco,Maíz grano,Tonelada,10,941.7,4.76,0.0,4278.81
+17010,Jantetelco,Camote,Tonelada,9,36.73,9.7,0.0,5647.92
+17010,Jantetelco,Tomate verde,Tonelada,10,27.52,13.36,0.0,4974.32
+17010,Jantetelco,Calabacita,Tonelada,10,26.21,13.32,0.0,4760.17
+17010,Jantetelco,Cacahuate,Tonelada,9,17.72,2.29,0.0,17188.06
+17010,Jantetelco,Pepino,Tonelada,10,15.26,17.72,0.0,4531.14
+17010,Jantetelco,Terciopelo (manojo),Manojo,4,13.0,1020.25,0.0,50.5
+17010,Jantetelco,Terciopelo,Manojo,6,11.18,987.83,0.0,43.5
+17012,Jojutla,Sorgo grano,Tonelada,10,1102.0,4.81,0.0,3908.77
+17012,Jojutla,Maíz grano,Tonelada,10,281.43,3.47,5.79,4221.07
+17013,Jonacatepec,Sorgo grano,Tonelada,8,2559.5,5.05,0.45,3905.84
+17013,Jonacatepec,Maíz grano,Tonelada,8,1540.0,4.69,4.38,4166.32
+17013,Jonacatepec,Sandía,Tonelada,8,48.8,20.0,0.0,4113.76
+17013,Jonacatepec,Pepino,Tonelada,8,18.2,17.64,0.0,4459.87
+17013,Jonacatepec,Calabacita,Tonelada,8,13.85,13.52,0.0,4508.91
+17013,Jonacatepec,Tomate verde,Tonelada,8,13.51,13.38,0.0,4858.95
+17013,Jonacatepec,Cebolla,Tonelada,8,6.54,17.86,0.0,4642.25
+17014,Mazatepec,Sorgo grano,Tonelada,10,281.3,4.84,0.04,4076.2
+17014,Mazatepec,Maíz grano,Tonelada,10,206.9,3.49,4.0,4439.22
+17014,Mazatepec,Cacahuate,Tonelada,9,87.33,1.89,0.0,13670.39
+17014,Mazatepec,Frijol,Tonelada,10,14.3,1.2,0.0,11611.63
+17015,Miacatlán,Maíz grano,Tonelada,10,1481.6,3.38,5.0,4515.1
+17015,Miacatlán,Sorgo grano,Tonelada,10,1128.4,4.75,0.02,3996.35
+17015,Miacatlán,Cacahuate,Tonelada,9,82.33,1.84,0.0,13771.06
+17015,Miacatlán,Calabacita,Tonelada,10,39.05,12.43,0.0,4401.76
+17015,Miacatlán,Frijol,Tonelada,10,20.7,1.37,0.0,11663.37
+17015,Miacatlán,Chile verde,Tonelada,10,14.1,7.26,0.0,7426.72
+17015,Miacatlán,Tomate verde,Tonelada,10,8.21,14.71,0.0,4734.72
+17015,Miacatlán,Tomate rojo (jitomate),Tonelada,8,7.06,19.95,0.0,5805.11
+17015,Miacatlán,Pepino,Tonelada,10,5.0,16.31,0.0,4795.23
+17015,Miacatlán,Sandía,Tonelada,10,4.39,16.27,0.0,4699.44
+17015,Miacatlán,Berenjena,Tonelada,10,2.9,11.13,0.0,5325.27
+17016,Ocuituco,Maíz grano,Tonelada,10,2881.3,3.69,5.68,4523.79
+17016,Ocuituco,Sorgo grano,Tonelada,10,565.8,5.6,3.81,3921.64
+17016,Ocuituco,Frijol,Tonelada,10,68.7,1.22,1.16,11654.25
+17016,Ocuituco,Tomate verde,Tonelada,10,18.35,12.36,0.0,5092.84
+17016,Ocuituco,Avena forrajera en verde,Tonelada,10,11.1,18.22,0.0,806.67
+17016,Ocuituco,Chilacayote,Tonelada,9,10.07,11.54,0.0,3608.05
+17016,Ocuituco,Tomate rojo (jitomate),Tonelada,10,7.28,20.62,0.0,5552.28
+17016,Ocuituco,Haba verde,Tonelada,9,5.6,6.39,0.0,5337.4
+17016,Ocuituco,Chile verde,Tonelada,5,2.36,6.28,0.0,8082.9
+17017,Puente de Ixtla,Maíz grano,Tonelada,10,1115.5,3.61,4.92,4214.93
+17017,Puente de Ixtla,Sorgo grano,Tonelada,10,1004.6,4.81,0.16,3828.75
+17017,Puente de Ixtla,Cacahuate,Tonelada,9,177.22,1.84,0.0,14919.49
+17017,Puente de Ixtla,Calabacita,Tonelada,10,26.03,14.55,0.0,4567.97
+17017,Puente de Ixtla,Calabaza semilla o chihua,Tonelada,9,15.78,1.34,0.0,26282.76
+17017,Puente de Ixtla,Tomate verde,Tonelada,9,2.78,12.97,0.0,5327.78
+17018,Temixco,Maíz grano,Tonelada,10,362.0,3.54,5.0,4385.31
+17018,Temixco,Sorgo grano,Tonelada,10,342.0,4.86,0.03,4002.83
+17018,Temixco,Frijol,Tonelada,10,56.24,1.23,0.0,11667.49
+17018,Temixco,Cacahuate,Tonelada,9,14.06,1.84,0.0,13478.33
+17019,Tepalcingo,Sorgo grano,Tonelada,10,3329.1,5.31,0.49,3978.38
+17019,Tepalcingo,Maíz grano,Tonelada,10,2713.4,4.82,3.98,4263.1
+17019,Tepalcingo,Sandía,Tonelada,10,12.74,21.06,0.0,4117.94
+17020,Tepoztlán,Maíz grano,Tonelada,10,1748.9,3.81,0.48,4464.96
+17020,Tepoztlán,Tomate rojo (jitomate),Tonelada,10,216.32,24.36,0.0,5472.04
+17020,Tepoztlán,Avena forrajera en verde,Tonelada,10,88.09,20.03,0.0,861.78
+17020,Tepoztlán,Sorgo grano,Tonelada,10,37.29,4.66,1.94,4025.87
+17020,Tepoztlán,Gladiola (gruesa),Gruesa,4,27.0,1151.25,0.0,211.86
+17020,Tepoztlán,Gladiola,Gruesa,6,24.5,991.33,0.0,221.12
+17020,Tepoztlán,Tomate verde,Tonelada,10,22.44,14.0,0.0,4854.39
+17020,Tepoztlán,Frijol,Tonelada,10,13.57,1.36,0.0,12402.45
+17021,Tetecala,Sorgo grano,Tonelada,10,297.9,4.66,0.07,4016.56
+17021,Tetecala,Maíz grano,Tonelada,10,90.8,3.54,5.0,4475.34
+17021,Tetecala,Chile verde,Tonelada,10,3.53,7.42,0.0,7346.05
+17021,Tetecala,Sandía,Tonelada,10,2.8,15.83,0.0,4702.3
+17022,Tetela del Volcán,Maíz grano,Tonelada,10,521.0,3.34,5.0,4373.96
+17022,Tetela del Volcán,Frijol,Tonelada,10,114.2,1.12,0.0,10970.92
+17022,Tetela del Volcán,Chilacayote,Tonelada,9,26.39,11.37,0.0,3622.21
+17022,Tetela del Volcán,Tomate verde,Tonelada,10,19.7,11.57,0.0,4805.76
+17022,Tetela del Volcán,Ebo (janamargo o veza),Tonelada,9,17.0,5.85,0.0,659.19
+17022,Tetela del Volcán,Haba verde,Tonelada,9,14.22,5.86,0.0,5500.22
+17022,Tetela del Volcán,Avena forrajera en verde,Tonelada,10,12.67,19.03,0.0,805.07
+17022,Tetela del Volcán,Chícharo,Tonelada,8,6.04,3.45,0.0,7704.47
+17022,Tetela del Volcán,Rábano,Tonelada,7,4.54,25.4,0.0,8299.07
+17022,Tetela del Volcán,Col (repollo),Tonelada,7,3.64,11.04,0.0,3708.78
+17022,Tetela del Volcán,Chile verde,Tonelada,8,3.12,4.44,0.0,8985.37
+17023,Tlalnepantla,Avena forrajera en verde,Tonelada,10,584.37,20.26,0.0,872.09
+17023,Tlalnepantla,Ebo (janamargo o veza),Tonelada,9,232.89,7.13,0.0,783.94
+17023,Tlalnepantla,Maíz grano,Tonelada,9,84.0,3.79,1.17,4283.23
+17023,Tlalnepantla,Trigo grano,Tonelada,10,72.2,3.61,0.0,4164.96
+17023,Tlalnepantla,Haba grano,Tonelada,9,29.31,3.63,0.0,8170.32
+17023,Tlalnepantla,Haba verde,Tonelada,9,21.69,6.56,0.0,4576.93
+17023,Tlalnepantla,Tomate rojo (jitomate),Tonelada,5,20.4,24.94,0.0,5112.6
+17023,Tlalnepantla,Tomate verde,Tonelada,10,11.76,14.28,0.0,4856.84
+17024,Tlaltizapán de Zapata,Maíz grano,Tonelada,10,546.3,3.53,5.33,4148.21
+17024,Tlaltizapán de Zapata,Sorgo grano,Tonelada,10,389.6,4.83,0.32,3860.79
+17024,Tlaltizapán de Zapata,Cacahuate,Tonelada,9,64.44,1.89,0.0,15075.1
+17024,Tlaltizapán de Zapata,Calabaza semilla o chihua,Tonelada,7,6.43,1.32,0.0,24998.02
+17025,Tlaquiltenango,Maíz grano,Tonelada,10,2047.93,3.5,4.82,4258.81
+17025,Tlaquiltenango,Sorgo grano,Tonelada,10,667.5,4.72,0.0,3825.58
+17025,Tlaquiltenango,Calabaza semilla o chihua,Tonelada,7,1.89,1.26,0.0,25127.86
+17026,Tlayacapan,Maíz grano,Tonelada,10,362.6,3.57,1.5,4424.08
+17026,Tlayacapan,Tomate verde,Tonelada,10,254.77,14.48,0.0,5296.72
+17026,Tlayacapan,Tomate rojo (jitomate),Tonelada,10,209.09,25.03,0.0,5276.28
+17026,Tlayacapan,Pepino,Tonelada,10,131.67,21.11,0.0,4706.57
+17026,Tlayacapan,Gladiola,Gruesa,6,36.33,944.89,0.0,236.44
+17026,Tlayacapan,Gladiola (gruesa),Gruesa,4,33.62,1153.26,0.0,208.93
+17026,Tlayacapan,Calabacita,Tonelada,10,30.68,16.33,0.0,4286.22
+17026,Tlayacapan,Frijol,Tonelada,10,22.14,1.46,0.0,12496.57
+17027,Totolapan,Maíz grano,Tonelada,10,1406.22,3.29,0.61,4402.61
+17027,Totolapan,Tomate verde,Tonelada,10,387.02,14.59,0.0,4968.5
+17027,Totolapan,Tomate rojo (jitomate),Tonelada,10,344.73,25.23,0.0,5363.39
+17027,Totolapan,Avena forrajera en verde,Tonelada,10,303.5,21.2,0.0,829.32
+17027,Totolapan,Trigo grano,Tonelada,10,77.4,3.14,9.0,4029.35
+17027,Totolapan,Pepino,Tonelada,9,57.04,21.98,0.0,4655.83
+17027,Totolapan,Ebo (janamargo o veza),Tonelada,9,54.0,7.58,0.0,785.3
+17027,Totolapan,Gladiola,Gruesa,3,31.33,902.67,0.0,223.22
+17027,Totolapan,Calabacita,Tonelada,10,24.36,15.76,0.0,4415.59
+17027,Totolapan,Frijol,Tonelada,10,21.63,1.38,0.0,12478.24
+17027,Totolapan,Manzanilla,Tonelada,9,19.67,4.61,0.0,6904.2
+17027,Totolapan,Haba grano,Tonelada,9,9.88,3.7,0.0,8216.12
+17027,Totolapan,Haba verde,Tonelada,9,8.64,5.77,0.0,4412.12
+17028,Xochitepec,Sorgo grano,Tonelada,10,162.8,4.55,0.05,4146.58
+17028,Xochitepec,Maíz grano,Tonelada,10,83.6,3.57,4.95,4480.52
+17028,Xochitepec,Cacahuate,Tonelada,9,24.42,1.85,0.0,13531.67
+17029,Yautepec,Maíz grano,Tonelada,10,1728.47,4.05,1.0,4407.48
+17029,Yautepec,Sorgo grano,Tonelada,10,188.37,4.87,1.02,4056.97
+17029,Yautepec,Frijol,Tonelada,10,2.39,1.43,0.0,12086.21
+17030,Yecapixtla,Sorgo grano,Tonelada,10,4488.0,5.63,4.75,3975.1
+17030,Yecapixtla,Maíz grano,Tonelada,10,3711.7,3.72,4.86,4552.71
+17030,Yecapixtla,Tomate rojo (jitomate),Tonelada,10,195.3,22.34,0.0,5822.18
+17030,Yecapixtla,Tomate verde,Tonelada,10,189.5,12.05,0.0,4363.0
+17030,Yecapixtla,Camote,Tonelada,9,51.89,9.5,0.0,5403.01
+17030,Yecapixtla,Frijol,Tonelada,10,37.2,1.18,0.0,11620.13
+17030,Yecapixtla,Cebolla,Tonelada,10,30.6,24.29,0.0,5788.69
+17030,Yecapixtla,Pepino,Tonelada,10,29.1,21.49,0.0,4209.7
+17030,Yecapixtla,Cacahuate,Tonelada,9,13.39,1.8,0.0,14389.65
+17030,Yecapixtla,Calabacita,Tonelada,10,7.85,13.67,0.0,4192.13
+17031,Zacatepec,Maíz grano,Tonelada,10,23.8,3.78,3.67,4237.58
+17031,Zacatepec,Cacahuate,Tonelada,9,16.94,1.82,0.0,14937.78
+17031,Zacatepec,Sorgo grano,Tonelada,10,11.7,4.84,0.0,3740.4
+17032,Zacualpan,Sorgo grano,Tonelada,8,1145.25,5.13,5.72,3907.01
+17032,Zacualpan,Maíz grano,Tonelada,8,479.5,3.08,7.99,4102.42
+17032,Zacualpan,Elote,Tonelada,8,367.12,12.06,0.0,1899.63
+17032,Zacualpan,Cebolla,Tonelada,8,19.75,24.69,0.0,5205.9
+17032,Zacualpan,Frijol,Tonelada,8,17.81,1.15,0.0,11257.91
+17032,Zacualpan,Calabacita,Tonelada,8,5.12,13.62,0.0,3774.86
+17033,Temoac,Maíz grano,Tonelada,10,1219.9,3.66,7.08,4499.04
+17033,Temoac,Sorgo grano,Tonelada,10,1045.5,5.3,8.31,3992.93
+17033,Temoac,Cacahuate,Tonelada,9,203.58,1.72,0.0,14924.02
+17033,Temoac,Amaranto,Tonelada,10,57.88,1.33,3.83,15364.4
+17033,Temoac,Cebolla,Tonelada,10,36.65,24.37,0.0,5273.8
+17033,Temoac,Frijol,Tonelada,10,9.64,1.16,0.0,12262.72
+17033,Temoac,Calabacita,Tonelada,10,8.16,11.72,0.0,4023.98
+17033,Temoac,Tomate verde,Tonelada,10,3.95,11.17,0.0,4560.67
+17034,Coatetelco,Maíz grano,Tonelada,4,163.0,3.97,12.5,5924.82
+17034,Coatetelco,Sorgo grano,Tonelada,4,116.5,4.92,0.0,4757.12
+17035,Xoxocotla,Maíz grano,Tonelada,4,101.25,4.06,13.1,4576.92
+17035,Xoxocotla,Calabacita,Tonelada,3,4.67,13.53,0.0,4450.05
+17036,Hueyapan,Maíz grano,Tonelada,4,39.25,3.83,14.1,5818.76
+17036,Hueyapan,Tomate verde,Tonelada,4,2.91,11.71,0.0,5907.08
+17036,Hueyapan,Frijol,Tonelada,4,2.38,1.39,0.0,13426.99

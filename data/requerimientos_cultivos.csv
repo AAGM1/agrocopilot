@@ -1,0 +1,7 @@
+﻿cultivo,nombre,cultivo_siap,agua_min_mm,agua_max_mm,ciclo_dias_min,ciclo_dias_max,fuente
+maiz,maíz,Maíz grano,500,800,110,140,FAO Land & Water - Crop information: Maize
+sorgo,sorgo,Sorgo grano,450,650,110,130,FAO Land & Water - Crop information: Sorghum
+frijol,frijol,Frijol,300,500,90,120,FAO Land & Water - Crop information: Bean
+cacahuate,cacahuate,Cacahuate,500,700,90,140,FAO Land & Water - Crop information: Groundnut
+jitomate,jitomate,Tomate rojo (jitomate),400,600,90,120,FAO Land & Water - Crop information: Tomato
+tomate_verde,tomate verde,Tomate verde,400,600,90,120,FAO Land & Water - Crop information: Tomato (valor aproximado)
