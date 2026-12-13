@@ -1,3 +1,5 @@
+import threading
+
 import customtkinter as ctk
 
 from copiloto import chat, temporada_objetivo
@@ -42,19 +44,44 @@ respuesta.insert("end", "Escribe tu pregunta y presiona Preguntar.\n\n"
 respuesta.configure(state="disabled")
 
 
-def preguntar(_evento=None):
-    mensaje = entrada.get().strip()
-    if not mensaje:
-        return
-    texto = chat(mensaje, fase_nino=FASES[fase.get()], simular=TEMPORADAS[temporada.get()])
+def mostrar(texto):
     respuesta.configure(state="normal")
     respuesta.delete("1.0", "end")
-    respuesta.insert("end", f"Tú: {mensaje}\n\nAgroCopilot: {texto}")
+    respuesta.insert("end", texto)
     respuesta.configure(state="disabled")
 
 
-ctk.CTkButton(app, text="Preguntar", height=40, font=("Segoe UI", 14, "bold"),
-              command=preguntar).pack(pady=(0, 20))
+def preguntar(_evento=None):
+    mensaje = entrada.get().strip()
+    if not mensaje or boton.cget("state") == "disabled":
+        return
+    fase_elegida, anio = FASES[fase.get()], TEMPORADAS[temporada.get()]
+    resultado = []
+
+    def trabajo():  # en otro hilo para que la ventana no se congele
+        try:
+            resultado.append(chat(mensaje, fase_nino=fase_elegida, simular=anio))
+        except Exception as error:
+            resultado.append(f"Ocurrió un error: {error}")
+
+    def revisar():
+        if hilo.is_alive():
+            app.after(100, revisar)
+            return
+        mostrar(f"Tú: {mensaje}\n\nAgroCopilot: {resultado[0]}")
+        boton.configure(state="normal")
+        entrada.delete(0, "end")
+
+    boton.configure(state="disabled")
+    mostrar("Consultando...")
+    hilo = threading.Thread(target=trabajo, daemon=True)
+    hilo.start()
+    revisar()
+
+
+boton = ctk.CTkButton(app, text="Preguntar", height=40, font=("Segoe UI", 14, "bold"),
+                      command=preguntar)
+boton.pack(pady=(0, 20))
 entrada.bind("<Return>", preguntar)
 
 app.mainloop()
