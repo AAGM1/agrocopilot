@@ -5,7 +5,7 @@ import re
 
 import boto3
 
-REGION = "us-west-2"
+REGION = os.environ.get("BEDROCK_REGION", "us-east-1")
 MODELO = os.environ.get("BEDROCK_MODEL", "amazon.nova-lite-v1:0")
 
 CULTIVOS = [
@@ -47,6 +47,7 @@ MUNICIPIOS_MORELOS = [
     "Tepoztlán",
     "Tetecala",
     "Tetela del Volcán",
+    "Tlalnepantla",
     "Tlaquiltenango",
     "Tlaltizapán",
     "Tlayacapan",
