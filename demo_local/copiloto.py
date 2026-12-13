@@ -83,8 +83,10 @@ def temporada_objetivo(hoy=None):
     return hoy.year + 1 if hoy.month >= 10 else hoy.year
 
 
-def veredicto(p):
-    return "conviene" if p >= 0.8 else ("riesgoso" if p >= 0.6 else "no conviene")
+def veredicto(p_min, p_rec):
+    if p_rec >= 0.8:
+        return "conviene"
+    return "riesgoso" if p_min >= 0.8 else "no conviene"
 
 
 # ---------- 3. Evaluar un cultivo en un municipio ----------
@@ -94,7 +96,13 @@ def evaluar_cultivo(cultivo, clima, cvegeo):
     base = {k: clima[k] for k in ("clim_jjas", "p_nino", "p_nina") if clima.get(k) is not None}
     p_min, p_rec = probabilidades([dict(base, agua_rec=float(r["agua_min_mm"])),
                                    dict(base, agua_rec=float(r["agua_recomendada_mm"]))],
-                                  hasta=clima.get("hasta"))
+                                  hasta=clima.get("hasta")) if not clima.get("corte") else (None, None)
+    if clima.get("corte"):
+        import temporal
+        tc = clima["temporal"]
+        args = (cultivo, clima["corte"], tc["clim"], tc["obs"], clima.get("fase"), clima.get("hasta"))
+        p_min = temporal.probabilidad(*args, agua=float(r["agua_min_mm"]))[0]
+        p_rec = temporal.probabilidad(*args)[0]
 
     nombre_siap = r["cultivo_siap"]
     if (cvegeo, nombre_siap) in SIAP_MUN.index:
@@ -113,14 +121,14 @@ def evaluar_cultivo(cultivo, clima, cvegeo):
         "agua_recomendada_mm": int(r["agua_recomendada_mm"]),
         "prob_agua_minima": round(p_min, 2),
         "prob_agua_recomendada": round(p_rec, 2),
-        "veredicto": veredicto(p_rec),
+        "veredicto": veredicto(p_min, p_rec),
         "se_siembra_en_municipio": local,
         "rendimiento_t_ha": round(rend, 1) if rend else None,
         "ingreso_estimado_mxn_ha": int(rend * precio) if rend and precio else None,
     }
 
 
-def consultar(municipio, cultivo, fase_nino=None, hoy=None, simular=None):
+def consultar(municipio, cultivo, fase_nino=None, hoy=None, simular=None, corte=0):
     """
     simular: año pasado (ej. 2023). Responde como si fuera 1 de enero de ese año,
     usando solo años anteriores, y al final compara contra lo que pasó en realidad.
@@ -147,6 +155,18 @@ def consultar(municipio, cultivo, fase_nino=None, hoy=None, simular=None):
     fases = {"nino": (1.0, 0.0), "nina": (0.0, 1.0), "neutral": (0.0, 0.0)}
     p_nino, p_nina = fases.get(fase_nino, (None, None))
     clima = {"clim_jjas": clim, "p_nino": p_nino, "p_nina": p_nina, "hasta": simular}
+    info_corte = {}
+    if corte:
+        import temporal
+        if not simular:
+            return {"error": "Para consultar durante el temporal necesito la lluvia de este año, que todavía no tengo conectada. Por ahora pruébalo en modo simulación (elige un año pasado)."}
+        cm, obs = temporal.lluvia_municipio(mun, simular)
+        if obs is None:
+            return {"error": f"No tengo la lluvia de {simular} en {municipio}."}
+        clima.update(corte=corte, temporal={"clim": cm, "obs": obs}, fase=fase_nino)
+        meses = temporal.MESES[:corte]
+        info_corte = {"corte": corte, "fecha_consulta": temporal.CORTES[corte],
+                      "lluvia_ya": sum(obs[m] for m in meses), "lluvia_normal_ya": sum(cm[m] for m in meses)}
 
     principal = evaluar_cultivo(cultivo, clima, cvegeo)
 
@@ -164,7 +184,7 @@ def consultar(municipio, cultivo, fase_nino=None, hoy=None, simular=None):
     resultado = {
         "municipio": municipio,
         "temporada": f"junio-septiembre {temporada}",
-        "modo": f"simulación (como si fuera 1 de enero de {simular})" if simular else "pronóstico",
+        "modo": (f"simulación (como si fuera {info_corte.get('fecha_consulta', '1 de enero')} de {simular})" if simular else "pronóstico"),
         "fase_nino": fase_nino or "sin pronóstico",
         "estaciones": [e.estacion.title() + ("" if e.tipo == "propia" else f" (vecina, {e.distancia_km} km)")
                        for e in asignadas.itertuples()],
@@ -178,6 +198,7 @@ def consultar(municipio, cultivo, fase_nino=None, hoy=None, simular=None):
         "_historial": historial,
         "cultivo_pedido": principal,
         "alternativas": otros[:4],
+        **info_corte,
     }
 
     # En simulación: lo que pasó en realidad ese año
@@ -237,6 +258,10 @@ def responder(r):
     if c["veredicto"] != "conviene":
         texto += f" (La probabilidad de juntar el mínimo de agua es de {c['prob_agua_minima']:.0%}, con menor rendimiento.)"
 
+    if r.get("corte"):
+        texto += (f"\n\nAl {r['fecha_consulta']} ya llovieron {r['lluvia_ya']:.0f} mm "
+                  f"(lo normal a esa fecha: {r['lluvia_normal_ya']:.0f} mm). "
+                  "Las probabilidades ya toman en cuenta esa lluvia.")
     mejores = [a for a in r["alternativas"] if a["prob_agua_recomendada"] > c["prob_agua_recomendada"]]
     if c["veredicto"] == "conviene":
         titulo = "Otros cultivos que también te convienen"
@@ -244,17 +269,25 @@ def responder(r):
     else:
         titulo = "Mejor considera estos cultivos"
         lista = mejores
+    if r.get("corte", 0) >= 2:
+        lista = []
+        if c["veredicto"] != "conviene":
+            texto += ("\n\nA estas alturas ya es tarde para cambiar de cultivo. Si ya sembraste y el riesgo es alto, "
+                      "considera un riego de auxilio en las semanas secas o asegurar la cosecha.")
+    elif r.get("corte") == 1:
+        titulo = "Si todavía no siembras, considera"
     if lista:
         texto += f"\n\n{titulo}:\n" + "\n".join(f"  • {describir(a)}" for a in lista)
         if any(not a["se_siembra_en_municipio"] for a in lista):
             texto += "\n  (Los marcados como 'promedio en Morelos' casi no se siembran de temporal en tu municipio.)"
         texto += "\n  (Valor bruto = rendimiento x precio medio rural del SIAP, sin descontar costos.)"
-    elif c["veredicto"] != "conviene":
+    elif c["veredicto"] != "conviene" and r.get("corte", 0) < 2:
         texto += "\n\nNinguno de los cultivos que conozco aguanta mejor en tu zona este temporal; considera riego de apoyo."
 
-    texto += (f"\n\nInicio de lluvias: normalmente cerca del {r['inicio_lluvias_tipico']}; "
-              f"en 8 de cada 10 años arrancan {r['inicio_lluvias_rango']}.")
-    texto += " Siembra cuando ya hayan entrado parejo."
+    if not r.get("corte"):
+        texto += (f"\n\nInicio de lluvias: normalmente cerca del {r['inicio_lluvias_tipico']}; "
+                  f"en 8 de cada 10 años arrancan {r['inicio_lluvias_rango']}.")
+        texto += " Siembra cuando ya hayan entrado parejo."
 
     if "realidad" in r:
         x = r["realidad"]
@@ -297,7 +330,7 @@ def parecido(mensaje, opciones, minimo):
     return None
 
 
-def chat_local(mensaje, fase_nino=None, simular=None):
+def chat_local(mensaje, fase_nino=None, simular=None, corte=0):
     """Respaldo sin Bedrock: tolera faltas de ortografía."""
     m = normalizar(mensaje)
     municipio = next((mu for mu in MUNICIPIOS if mu in m), None) or parecido(m, MUNICIPIOS, 0.8)
@@ -313,7 +346,7 @@ def chat_local(mensaje, fase_nino=None, simular=None):
         cultivo = nombres.get(hallado)
     if cultivo not in REQ.index:
         cultivo = None
-    return analizar(municipio.title(), cultivo, fase_nino, simular)
+    return analizar(municipio.title(), cultivo, fase_nino, simular, corte)
 
 
 # ---------- Suelo predominante (INEGI, edafología 1:250,000 Serie II) ----------
@@ -406,16 +439,16 @@ def nota_calendario(historial, cultivo, temporada):
                       f"pero con esa siembra cosecharías en {MESES[mes_cosecha - 1]}.")
     return texto
 
-def analizar(municipio, cultivo, fase_nino=None, simular=None):
+def analizar(municipio, cultivo, fase_nino=None, simular=None, corte=0):
     if cultivo:
-        r = consultar(municipio, cultivo, fase_nino=fase_nino, simular=simular)
+        r = consultar(municipio, cultivo, fase_nino=fase_nino, simular=simular, corte=corte)
         if "error" in r:
             return r["error"]
         return (responder(r) + nota_suelo(municipio, cultivo)
-                + nota_calendario(r["_historial"], cultivo, simular or temporada_objetivo()))
+                + ("" if corte else nota_calendario(r["_historial"], cultivo, simular or temporada_objetivo())))
 
     # Sin cultivo o sin datos de él: recomendar lo que sí conviene en su municipio
-    base = consultar(municipio, "maiz", fase_nino=fase_nino, simular=simular)
+    base = consultar(municipio, "maiz", fase_nino=fase_nino, simular=simular, corte=corte)
     if "error" in base:
         return base["error"]
     todos = [base["cultivo_pedido"]] + base["alternativas"]
@@ -446,14 +479,14 @@ def redactar(pregunta, analisis):
 
 _pendiente = ""  
 
-def chat(mensaje, fase_nino=None, simular=None):
+def chat(mensaje, fase_nino=None, simular=None, corte=0):
     global _pendiente
     pregunta = f"{_pendiente} {mensaje}".strip()
     try:
         datos = interpretar(pregunta)
     except Exception as error:
         print("Bedrock no disponible:", error)
-        return "[Sin conexión a Bedrock]\n\n" + chat_local(pregunta, fase_nino, simular)
+        return "[Sin conexión a Bedrock]\n\n" + chat_local(pregunta, fase_nino, simular, corte)
 
     municipio = resolver_municipio(datos["municipio"])
     municipio = municipio.title() if municipio else None
@@ -471,7 +504,7 @@ def chat(mensaje, fase_nino=None, simular=None):
     if clave not in REQ.index:
         clave = None
 
-    analisis = analizar(municipio, clave, fase_nino, simular)
+    analisis = analizar(municipio, clave, fase_nino, simular, corte)
     if datos["riego"]:
         analisis += "\n\nOjo: este análisis solo considera la lluvia (temporal), no tu riego."
     try:
