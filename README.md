@@ -196,6 +196,6 @@ La web se sube a Amplify con `web/index.html` apuntando a la URL de la API.
 
 ## Equipo Addr-arpa
 
-- **Axel Guzmán** ([@AAGM1](https://github.com/AAGM1)): datos, modelo, infraestructura en AWS
-- **Walberto Lara** ([@walbertoLara](https://github.com/walbertoLara)): intérprete con Bedrock, glosario de modismos, suelo y calendario
+- **Axel Guzmán** ([@AAGM1](https://github.com/AAGM1)): recopilación, limpieza y validación de todos los datos (CONAGUA/CLICOM, SIAP, CHIRPS v3, INEGI) y su [repositorio reproducible](https://github.com/AAGM1/recopilacion-datos-hakaton); modelo de probabilidad y su validación; predicción durante el temporal; validación de CHIRPS contra ERA5; análisis de suelo; desarrollo de las dos Lambdas, la API y la web; despliegue en AWS (endpoint de SageMaker, Lambda, API Gateway, Amplify, EventBridge, S3)
+- **Walberto Lara** ([@walbertoLara](https://github.com/walbertoLara)): intérprete de lenguaje natural con Amazon Bedrock (Nova Lite), glosario de ~300 modismos del campo morelense, notas de suelo y calendario de siembra
 - **Derek Salgado** ([@salgadoderek5](https://github.com/salgadoderek5)): administración de la cuenta de AWS (SageMaker, roles y permisos IAM del equipo), investigación de los servicios de AWS y de las fuentes de datos, apoyo en la definición del problema; presentación en video
