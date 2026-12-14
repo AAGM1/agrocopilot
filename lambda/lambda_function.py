@@ -1,5 +1,6 @@
 """AgroCopilot - Lambda detrás de API Gateway.
-Entrada (POST JSON): {"mensaje", "pendiente"?, "fase"?: nino|nina|neutral, "simular"?: 2023}
+Entrada (POST JSON): {"mensaje", "pendiente"?, "fase"?: nino|nina|neutral, "simular"?: 2023, "corte"?: 0-3}
+corte = fecha de consulta: 0 = antes del temporal (1 ene), 1 = 1 jul, 2 = 1 ago, 3 = 1 sep.
 Salida: {"respuesta", "detalle", "pendiente", "bedrock", "fuente"}
 """
 import json
@@ -20,6 +21,10 @@ USAR_BEDROCK = os.environ.get("USAR_BEDROCK", "1") == "1"
 FASE_TEXTO = {"nino": "con El Niño pronosticado", "nina": "con La Niña pronosticada",
               "neutral": "en condiciones neutrales", None: "sin pronóstico de El Niño"}
 FASES = {"nino": (1.0, 0.0), "nina": (0.0, 1.0), "neutral": (0.0, 0.0)}
+MESES = ["p_jun", "p_jul", "p_ago", "p_sep"]
+CORTES = {0: "1 de enero", 1: "1 de julio", 2: "1 de agosto", 3: "1 de septiembre"}
+LLUVIA_BUCKET = os.environ.get("LLUVIA_BUCKET")
+LLUVIA_KEY = "agrocopilot/lluvia/actual.json"
 
 
 def norm(t):
@@ -65,6 +70,47 @@ def probabilidades(casos, simular):
     return prob_local(casos, m), "local"
 
 
+# ---------- Modelo durante el temporal (con la lluvia que ya cayó) ----------
+def prob_temporal(agua, k, clim_mes, obs_mes, m, fase):
+    """P(lluvia jun-sep >= agua) sabiendo la lluvia de los primeros k meses (misma fórmula que demo_local/temporal.py)."""
+    ya = sum(obs_mes[x] for x in MESES[:k])
+    falta = agua - ya
+    if falta <= 0:
+        return 1.0
+    c_obs = sum(clim_mes[x] for x in MESES[:k])
+    lr = math.log(falta / sum(clim_mes[x] for x in MESES[k:]))
+    anom = math.log((ya + 10) / (c_obs + 10))
+    fases = {"nino": [(1.0, 1, 0)], "nina": [(1.0, 0, 1)], "neutral": [(1.0, 0, 0)]}
+    f = m["frecuencia"]
+    mezcla = fases.get(fase) or [(f["nino"], 1, 0), (f["nina"], 0, 1), (1 - f["nino"] - f["nina"], 0, 0)]
+    c, p = m["coef"], 0.0
+    for peso, nino, nina in mezcla:
+        z = (m["intercepto"] + c["lr"] * lr + c["nino"] * nino + c["nina"] * nina
+             + c["lr_nino"] * lr * nino + c["lr_nina"] * lr * nina + c["anom"] * anom)
+        p += peso / (1 + math.exp(-z))
+    return p
+
+
+_cache_lluvia = {}
+
+
+def lluvia_en_vivo():
+    """Lluvia de este temporal por municipio, que deja en S3 la Lambda agrocopilot-actualiza-lluvia."""
+    if not LLUVIA_BUCKET:
+        return None
+    import time
+    if _cache_lluvia.get("t", 0) > time.time() - 3600:
+        return _cache_lluvia["datos"]
+    try:
+        obj = boto3.client("s3").get_object(Bucket=LLUVIA_BUCKET, Key=LLUVIA_KEY)
+        datos = json.loads(obj["Body"].read())
+    except Exception as e:
+        print("Sin lluvia en vivo:", e)
+        datos = None
+    _cache_lluvia.update(t=time.time(), datos=datos)
+    return datos
+
+
 def veredicto(p_min, p_rec):
     if p_rec >= 0.8:
         return "conviene"
@@ -72,20 +118,43 @@ def veredicto(p_min, p_rec):
 
 
 # ---------- Análisis ----------
-def analizar(mun, cultivo, fase, simular):
+def analizar(mun, cultivo, fase, simular, corte=0):
     m = D["municipios"][mun]
     clima = m["sim"].get(str(simular)) if simular else m
     if simular and not clima:
         return f"No tengo datos de {simular} para {m['nombre']}; prueba otro año.", "local"
-    pn, pa = FASES.get(fase, (None, None))
-    casos = []
-    for c, info in CULT.items():
-        for agua in (info["agua_min"], info["agua_rec"]):
-            caso = {"cultivo": c, "agua_rec": agua, "clim_jjas": clima["clim"]}
-            if pn is not None:
-                caso.update(p_nino=pn, p_nina=pa)
-            casos.append(caso)
-    probs, fuente = probabilidades(casos, simular)
+    temporada = simular or D["temporada"]
+
+    obs = None
+    if corte:
+        if simular:
+            obs = clima.get("obs_mes")
+            fuente_lluvia = obs and obs.get("fuente")
+        else:
+            vivo = lluvia_en_vivo()
+            if vivo and vivo.get("anio") == temporada and mun in vivo.get("municipios", {}):
+                obs = vivo["municipios"][mun]
+                fuente_lluvia = f"{vivo['fuente']} (actualizado {vivo['actualizado']})"
+        if not obs or any(obs.get(x) is None for x in MESES[:corte]):
+            return (f"Todavía no tengo la lluvia del temporal {temporada} hasta el {CORTES[corte]} en {m['nombre']}. "
+                    "Elige 'Antes del temporal' o prueba en modo simulación con un año pasado."), "local"
+
+    if corte:
+        coef = D["coef_temporal"][str(simular) if simular else "actual"][str(corte)]
+        cm = clima["clim_mes"]
+        probs = [prob_temporal(agua, corte, cm, obs, coef, fase)
+                 for info in CULT.values() for agua in (info["agua_min"], info["agua_rec"])]
+        fuente = "local"
+    else:
+        pn, pa = FASES.get(fase, (None, None))
+        casos = []
+        for c, info in CULT.items():
+            for agua in (info["agua_min"], info["agua_rec"]):
+                caso = {"cultivo": c, "agua_rec": agua, "clim_jjas": clima["clim"]}
+                if pn is not None:
+                    caso.update(p_nino=pn, p_nina=pa)
+                casos.append(caso)
+        probs, fuente = probabilidades(casos, simular)
     ev = {}
     for i, c in enumerate(CULT):
         p_min, p_rec = (min(max(p, 0.01), 0.99) for p in probs[2 * i:2 * i + 2])
@@ -93,10 +162,14 @@ def analizar(mun, cultivo, fase, simular):
 
     rango = {"conviene": 2, "riesgoso": 1, "no conviene": 0}
     orden = lambda e: (rango[e["v"]], e["local"], e["p_rec"])
-    temporada = simular or D["temporada"]
     t = ""
     if simular:
-        t += f"[SIMULACIÓN: como si fuera 1 de enero de {simular}, sin ver ese año]\n\n"
+        t += f"[SIMULACIÓN: como si fuera {CORTES[corte]} de {simular}, sin ver lo que venía]\n\n"
+    if corte:
+        ya = sum(obs[x] for x in MESES[:corte])
+        normal = sum(clima["clim_mes"][x] for x in MESES[:corte])
+        t += (f"Al {CORTES[corte]} ya llovieron {ya:.0f} mm según {fuente_lluvia} "
+              f"(lo normal a esa fecha: {normal:.0f} mm). Las probabilidades ya toman en cuenta esa lluvia.\n\n")
 
     if cultivo:
         e = ev[cultivo]
@@ -108,17 +181,23 @@ def analizar(mun, cultivo, fase, simular):
               f"Veredicto: {e['v'].upper()}.")
         otros = sorted((x for k, x in ev.items() if k != cultivo and x["p_rec"] > e["p_rec"]
                         and x["v"] != "no conviene"), key=orden, reverse=True)[:4]
-        if otros:
-            t += "\n\n" + ("Otros que también te convienen:" if e["v"] == "conviene" else "Mejor considera:")
-            t += "".join("\n  • " + describir(x) for x in otros)
+        if corte >= 2:
+            if e["v"] != "conviene":
+                t += ("\n\nA estas alturas ya es tarde para cambiar de cultivo. Si ya sembraste y el riesgo es alto, "
+                      "considera un riego de auxilio en las semanas secas o asegurar la cosecha.")
+        elif otros:
+            titulo = ("Si todavía no siembras, considera:" if corte == 1 else
+                      "Otros que también te convienen:" if e["v"] == "conviene" else "Mejor considera:")
+            t += "\n\n" + titulo + "".join("\n  • " + describir(x) for x in otros)
     else:
         t += (f"Comparación para el temporal {temporada} en {m['nombre']} ({FASE_TEXTO.get(fase)}), "
               f"lluvia típica {clima['clim']} mm:")
         t += "".join("\n  • " + describir(x) for x in sorted(ev.values(), key=orden, reverse=True))
 
-    t += (f"\n\nInicio de lluvias: normalmente cerca del {clima['inicio']}; "
-          f"en 8 de cada 10 años arrancan {clima['rango']}. Siembra cuando ya hayan entrado parejo.")
-    if cultivo and not simular and m["calendario"].get(cultivo):
+    if not corte:
+        t += (f"\n\nInicio de lluvias: normalmente cerca del {clima['inicio']}; "
+              f"en 8 de cada 10 años arrancan {clima['rango']}. Siembra cuando ya hayan entrado parejo.")
+    if cultivo and not simular and not corte and m["calendario"].get(cultivo):
         t += "\n\n" + m["calendario"][cultivo]
     suelo = m["suelo"].get(cultivo or "general")
     if suelo:
@@ -128,7 +207,7 @@ def analizar(mun, cultivo, fase, simular):
         x = clima["realidad"]
         t += (f"\n\n----- LO QUE PASÓ EN REALIDAD EN {simular} -----\n"
               f"El Niño ese verano: {x['fase_nino_real']}. Lluvia real: {x['lluvia_real_mm']} mm "
-              f"(lo típico eran {clima['clim']} mm).")
+              f"(lo típico eran {clima['clim']} mm; fuente: {x.get('fuente', 'estaciones CONAGUA')}).")
         if cultivo:
             nom = CULT[cultivo]["nombre"]
             t += (f"\nAl {nom} {'SÍ' if x['agua_suficiente'][nom] else 'NO'} le alcanzó para buen rendimiento. "
@@ -194,7 +273,7 @@ def redactar(pregunta, analisis):
     return r["output"]["message"]["content"][0]["text"].strip()
 
 
-def chat(mensaje, pendiente="", fase=None, simular=None):
+def chat(mensaje, pendiente="", fase=None, simular=None, corte=0):
     pregunta = f"{pendiente} {mensaje}".strip()
     d, con_bedrock = interpretar(pregunta)
     salida = {"respuesta": None, "detalle": None, "pendiente": "", "bedrock": con_bedrock, "fuente": None}
@@ -205,7 +284,7 @@ def chat(mensaje, pendiente="", fase=None, simular=None):
         salida.update(respuesta=d["aclaracion"], pendiente=pregunta)
         return salida
 
-    analisis, salida["fuente"] = analizar(d["municipio"], d["cultivo"], fase, simular)
+    analisis, salida["fuente"] = analizar(d["municipio"], d["cultivo"], fase, simular, corte)
     if d.get("otro"):
         analisis = f"De {d['otro']} no tengo datos de agua; esto es lo que sí puedo comparar.\n\n" + analisis
     if d.get("riego"):
@@ -235,7 +314,9 @@ def lambda_handler(event, context):
             return {"statusCode": 400, "headers": CORS, "body": json.dumps({"error": "Falta 'mensaje'"})}
         simular = int(datos["simular"]) if datos.get("simular") else None
         fase = datos.get("fase") if datos.get("fase") in FASES else None
-        r = chat(mensaje, datos.get("pendiente", ""), fase, simular)
+        corte = int(datos.get("corte") or 0)
+        corte = corte if corte in CORTES else 0
+        r = chat(mensaje, datos.get("pendiente", ""), fase, simular, corte)
         return {"statusCode": 200, "headers": CORS, "body": json.dumps(r, ensure_ascii=False)}
     except Exception as e:
         print("Error:", repr(e))

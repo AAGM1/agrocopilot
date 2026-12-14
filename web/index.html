@@ -58,6 +58,14 @@
     <label>Temporada:
       <select id="simular"></select>
     </label>
+    <label>Fecha de consulta:
+      <select id="corte">
+        <option value="0">Antes del temporal</option>
+        <option value="1">1 de julio</option>
+        <option value="2">1 de agosto</option>
+        <option value="3">1 de septiembre</option>
+      </select>
+    </label>
   </div>
   <div class="ejemplos">Prueba:
     <a>soy de zaca, ¿sí rifa el frijol?</a>
@@ -65,7 +73,7 @@
     <a>Jojutla maíz</a>
   </div>
 </main>
-<footer>Datos: CONAGUA (80 estaciones, 1955–2025), SIAP, INEGI, NOAA. Modelo en Amazon SageMaker · Lenguaje con Amazon Bedrock.<br>Las probabilidades salen de lluvias pasadas; no garantizan la cosecha.</footer>
+<footer>Datos: CONAGUA (80 estaciones, 1955–2025), lluvia satelital CHIRPS v3, SIAP, INEGI, NOAA. Modelo en Amazon SageMaker · Lenguaje con Amazon Bedrock.<br>Las probabilidades salen de lluvias pasadas; no garantizan la cosecha.</footer>
 
 <script>
 const API = "https://r8lq5o1yj5.execute-api.us-east-1.amazonaws.com";
@@ -74,7 +82,7 @@ const $ = id => document.getElementById(id);
 
 const sel = $("simular");
 sel.add(new Option("Próximo temporal", ""));
-for (let a = 2025; a >= 2010; a--) sel.add(new Option(`Simular ${a} (como si fuera 1 de enero)`, a));
+for (let a = 2026; a >= 2010; a--) sel.add(new Option(`Simular ${a}`, a));
 
 function burbuja(clase, texto) {
   const d = document.createElement("div");
@@ -115,7 +123,7 @@ async function preguntar(texto) {
     const res = await fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ mensaje: texto, pendiente, fase: $("fase").value || null, simular: $("simular").value || null })
+      body: JSON.stringify({ mensaje: texto, pendiente, fase: $("fase").value || null, simular: $("simular").value || null, corte: Number($("corte").value) })
     });
     const r = await res.json();
     if (r.error) throw new Error(r.error);
