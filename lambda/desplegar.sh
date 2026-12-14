@@ -82,7 +82,9 @@ if [ "$CAPA" = "None" ] || [ -z "$CAPA" ]; then
   rm -rf /tmp/capa && mkdir -p /tmp/capa/python
   pip3 install --quiet --target /tmp/capa/python --implementation cp --python-version 3.12 --only-binary=:all: \
     --platform manylinux_2_28_x86_64 --platform manylinux2014_x86_64 rasterio numpy
-  (cd /tmp/capa && zip -q -r /tmp/capa.zip python)
+  # rasterio necesita libexpat, que el runtime de Lambda no trae: se copia de CloudShell (mismo Amazon Linux 2023)
+  mkdir -p /tmp/capa/lib && cp -L /usr/lib64/libexpat.so.1 /tmp/capa/lib/
+  (cd /tmp/capa && zip -q -r /tmp/capa.zip python lib)
   aws s3 cp /tmp/capa.zip s3://$BUCKET/agrocopilot/capas/rasterio.zip
   CAPA=$(aws lambda publish-layer-version --layer-name agrocopilot-rasterio --compatible-runtimes python3.12 \
     --content S3Bucket=$BUCKET,S3Key=agrocopilot/capas/rasterio.zip --query LayerVersionArn --output text)

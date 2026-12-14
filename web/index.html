@@ -29,6 +29,22 @@
   .ejemplos { margin-top:10px; font-size:.85rem; color:#555; }
   .ejemplos a { color:var(--verde); cursor:pointer; text-decoration:underline; margin-right:10px; }
   footer { text-align:center; font-size:.8rem; color:#666; padding:20px; }
+  .tarjeta { white-space:normal; padding:16px 18px; }
+  .tarjeta .sim { font-size:.8rem; color:#7a6a45; background:#f3ecdc; display:inline-block; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
+  .tarjeta h3 { margin:0 0 10px; font-size:1.05rem; color:#3a3a2a; }
+  .badge { display:inline-block; font-weight:800; font-size:1.25rem; letter-spacing:.5px; padding:6px 14px; border-radius:10px; margin-bottom:10px; color:#fff; }
+  .badge.conviene { background:#2e7d32; }
+  .badge.riesgoso { background:#e09b00; }
+  .badge.no-conviene { background:#c62828; }
+  .frase { font-size:1.08rem; font-weight:600; margin:4px 0 10px; }
+  .contexto { margin:0 0 10px; color:#444; }
+  .tarjeta ul { margin:6px 0 10px; padding-left:20px; }
+  .tarjeta li { margin:4px 0; }
+  .aviso { background:#fff4d6; border-left:4px solid #e09b00; padding:8px 12px; border-radius:6px; margin:8px 0; font-size:.95rem; }
+  .realidad { background:#eef3fb; border-left:4px solid #3b6fb6; padding:8px 12px; border-radius:6px; margin:10px 0 4px; font-size:.95rem; }
+  .tecnico { margin-top:12px; font-size:.88rem; color:#444; }
+  .tecnico summary { cursor:pointer; color:var(--tierra); font-weight:600; }
+  .tecnico div { white-space:pre-wrap; margin-top:6px; }
 </style>
 </head>
 <body>
@@ -93,16 +109,37 @@ function burbuja(clase, texto) {
   return d;
 }
 
+function el(tag, clase, texto) {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  if (texto) e.textContent = texto;
+  return e;
+}
+
 function mostrar(d, r) {
-  d.textContent = r.respuesta || r.detalle || "Sin respuesta.";
-  if (r.respuesta && r.detalle) {
-    const det = document.createElement("details");
-    det.innerHTML = "<summary>Ver el análisis completo</summary>";
-    const p = document.createElement("div");
-    p.style.whiteSpace = "pre-wrap";
-    p.style.marginTop = "6px";
-    p.textContent = r.detalle;
-    det.appendChild(p);
+  const t = r.tarjeta;
+  if (!t) {                       // preguntas de aclaración o errores: texto simple
+    d.textContent = r.respuesta || r.detalle || "Sin respuesta.";
+  } else {
+    d.textContent = "";
+    d.classList.add("tarjeta");
+    if (t.simulacion) d.appendChild(el("div", "sim", t.simulacion));
+    d.appendChild(el("h3", "", t.titulo));
+    if (t.etiqueta) d.appendChild(el("div", "badge " + t.veredicto.replace(" ", "-"), t.etiqueta));
+    d.appendChild(el("p", "frase", r.respuesta || t.frase));
+    if (t.contexto) d.appendChild(el("p", "contexto", t.contexto));
+    if (t.consejos.length) {
+      const ul = el("ul");
+      t.consejos.forEach(c => ul.appendChild(el("li", "", c)));
+      d.appendChild(ul);
+    }
+    t.avisos.forEach(a => d.appendChild(el("div", "aviso", "⚠️ " + a)));
+    if (t.realidad) d.appendChild(el("div", "realidad", t.realidad));
+  }
+  if (r.detalle && t) {
+    const det = el("details", "tecnico");
+    det.appendChild(el("summary", "", "Ver análisis técnico (probabilidades y datos)"));
+    det.appendChild(el("div", "", r.detalle));
     d.appendChild(det);
   }
   if (r.fuente) {

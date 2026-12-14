@@ -38,6 +38,10 @@ for nombre in sorted(cp.MAPA["mun_norm"].unique()):
         m["suelo"][c] = cp.nota_suelo(nombre, c).strip()
         m["calendario"][c] = cp.nota_calendario(r["_historial"], c, TEMPORADA).strip()
     m["suelo"]["general"] = cp.nota_suelo(nombre).strip()
+    s = cp.SUELOS.loc[str(cvegeo).zfill(5)] if cp.SUELOS is not None and str(cvegeo).zfill(5) in cp.SUELOS.index else None
+    m["suelo_aviso"] = (f"En tu zona predomina tierra delgada o arenosa ({s['pct_grueso_o_somero']:.0f}% de las tierras de temporal): "
+                        "suele retener poca agua, así que una canícula puede pegar más."
+                        if s is not None and s["predominio_suelo_grueso_o_somero"] else None)
     for a in ANIOS_SIM:
         s = cp.consultar(nombre, "maiz", simular=a)
         if "realidad" in s:

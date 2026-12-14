@@ -1,7 +1,8 @@
 """AgroCopilot - Lambda detrás de API Gateway.
 Entrada (POST JSON): {"mensaje", "pendiente"?, "fase"?: nino|nina|neutral, "simular"?: 2023, "corte"?: 0-3}
 corte = fecha de consulta: 0 = antes del temporal (1 ene), 1 = 1 jul, 2 = 1 ago, 3 = 1 sep.
-Salida: {"respuesta", "detalle", "pendiente", "bedrock", "fuente"}
+Salida: {"respuesta", "tarjeta", "detalle", "pendiente", "bedrock", "fuente"}
+  tarjeta = respuesta corta para el campesino; detalle = análisis técnico con porcentajes.
 """
 import json
 import math
@@ -23,6 +24,8 @@ FASE_TEXTO = {"nino": "con El Niño pronosticado", "nina": "con La Niña pronost
 FASES = {"nino": (1.0, 0.0), "nina": (0.0, 1.0), "neutral": (0.0, 0.0)}
 MESES = ["p_jun", "p_jul", "p_ago", "p_sep"]
 CORTES = {0: "1 de enero", 1: "1 de julio", 2: "1 de agosto", 3: "1 de septiembre"}
+NOMBRE_MES = {"p_jun": "junio", "p_jul": "julio", "p_ago": "agosto", "p_sep": "septiembre"}
+MES_SECO = 0.5       # un mes con menos de la mitad de su lluvia normal
 LLUVIA_BUCKET = os.environ.get("LLUVIA_BUCKET")
 LLUVIA_KEY = "agrocopilot/lluvia/actual.json"
 
@@ -111,6 +114,22 @@ def lluvia_en_vivo():
     return datos
 
 
+def meses_secos(obs, clim, meses):
+    """Meses ya observados con menos de la mitad de su lluvia normal (dato observado, no del modelo)."""
+    return [(NOMBRE_MES[x], obs[x], clim[x]) for x in meses
+            if obs.get(x) is not None and clim.get(x) and obs[x] < MES_SECO * clim[x]]
+
+
+def aviso_seco(secos):
+    partes = [f"{n} llovió {o:.0f} mm contra {c:.0f} normales" for n, o, c in secos]
+    return ("Ojo: " + "; ".join(partes) + ". Aunque el total del temporal alcance, una sequía así a media "
+            "temporada puede dañar la siembra.")
+
+
+def en_10(p):
+    return max(0, min(10, round(p * 10)))
+
+
 def veredicto(p_min, p_rec):
     if p_rec >= 0.8:
         return "conviene"
@@ -122,7 +141,7 @@ def analizar(mun, cultivo, fase, simular, corte=0):
     m = D["municipios"][mun]
     clima = m["sim"].get(str(simular)) if simular else m
     if simular and not clima:
-        return f"No tengo datos de {simular} para {m['nombre']}; prueba otro año.", "local"
+        return f"No tengo datos de {simular} para {m['nombre']}; prueba otro año.", "local", None
     temporada = simular or D["temporada"]
 
     obs = None
@@ -137,7 +156,7 @@ def analizar(mun, cultivo, fase, simular, corte=0):
                 fuente_lluvia = f"{vivo['fuente']} (actualizado {vivo['actualizado']})"
         if not obs or any(obs.get(x) is None for x in MESES[:corte]):
             return (f"Todavía no tengo la lluvia del temporal {temporada} hasta el {CORTES[corte]} en {m['nombre']}. "
-                    "Elige 'Antes del temporal' o prueba en modo simulación con un año pasado."), "local"
+                    "Elige 'Antes del temporal' o prueba en modo simulación con un año pasado."), "local", None
 
     if corte:
         coef = D["coef_temporal"][str(simular) if simular else "actual"][str(corte)]
@@ -170,6 +189,9 @@ def analizar(mun, cultivo, fase, simular, corte=0):
         normal = sum(clima["clim_mes"][x] for x in MESES[:corte])
         t += (f"Al {CORTES[corte]} ya llovieron {ya:.0f} mm según {fuente_lluvia} "
               f"(lo normal a esa fecha: {normal:.0f} mm). Las probabilidades ya toman en cuenta esa lluvia.\n\n")
+        secos_ya = meses_secos(obs, clima["clim_mes"], MESES[:corte])
+        if secos_ya:
+            t += aviso_seco(secos_ya) + "\n\n"
 
     if cultivo:
         e = ev[cultivo]
@@ -212,11 +234,78 @@ def analizar(mun, cultivo, fase, simular, corte=0):
             nom = CULT[cultivo]["nombre"]
             t += (f"\nAl {nom} {'SÍ' if x['agua_suficiente'][nom] else 'NO'} le alcanzó para buen rendimiento. "
                   f"La recomendación fue: {ev[cultivo]['v'].upper()}.")
+        secos_real = meses_secos(clima.get("obs_mes") or {}, clima["clim_mes"], MESES[corte:]) if clima.get("clim_mes") else []
+        if secos_real:
+            t += "\n" + aviso_seco(secos_real)
     t += f"\n\nDatos: estaciones CONAGUA {clima['periodo']} ({', '.join(m['estaciones'])})"
     if m["sin_estacion_propia"]:
         t += "; no hay estación en tu municipio, usé las más cercanas"
     t += ". Los porcentajes salen de lluvias pasadas; no garantizan la cosecha."
-    return t, fuente
+
+    tarjeta = hacer_tarjeta(m, cultivo, ev, orden, clima, temporada, simular, corte, obs)
+    return t, fuente, tarjeta
+
+
+VEREDICTO_CORTO = {"conviene": "SÍ CONVIENE", "riesgoso": "ES RIESGOSO", "no conviene": "NO CONVIENE"}
+
+
+def hacer_tarjeta(m, cultivo, ev, orden, clima, temporada, simular, corte, obs):
+    """Respuesta corta y en palabras sencillas para el campesino. Los porcentajes quedan en el detalle técnico."""
+    avisos, consejos = [], []
+    nombre = lambda c: CULT[c]["nombre"]
+    mun = re.sub(r" (De|Del|La|Las|Los) ", lambda x: " " + x.group(1).lower() + " ", m["nombre"])
+    if corte:
+        ya = sum(obs[x] for x in MESES[:corte])
+        normal = sum(clima["clim_mes"][x] for x in MESES[:corte])
+        comp = "más de lo normal" if ya > normal * 1.1 else "menos de lo normal" if ya < normal * 0.9 else "lo normal"
+        contexto = f"Hasta el {CORTES[corte]} ya llovió {comp} ({ya:.0f} mm; lo normal son {normal:.0f})."
+        secos = meses_secos(obs, clima["clim_mes"], MESES[:corte])
+        if secos:
+            avisos.append(aviso_seco(secos))
+    else:
+        contexto = None
+
+    if cultivo:
+        e = ev[cultivo]
+        v, n_rec = e["v"], en_10(e["p_rec"])
+        titulo = f"{nombre(cultivo).capitalize()} en {mun} · temporal {temporada}"
+        if v == "conviene":
+            frase = f"Sí le alcanza el agua: en {n_rec} de cada 10 años llueve lo que el {nombre(cultivo)} necesita para dar buena cosecha."
+        elif v == "riesgoso":
+            frase = (f"Es apostado: solo en {n_rec} de cada 10 años llueve lo que el {nombre(cultivo)} necesita para buena cosecha. "
+                     "Casi siempre junta lo mínimo, pero rindiendo menos.")
+        else:
+            frase = f"No conviene: en la mayoría de los años no llueve lo suficiente para el {nombre(cultivo)}."
+        otros = sorted((x for k, x in ev.items() if k != cultivo and x["p_rec"] > e["p_rec"] and x["v"] != "no conviene"),
+                       key=orden, reverse=True)[:2]
+        if corte >= 2:
+            if v != "conviene":
+                consejos.append("Ya es tarde para cambiar de cultivo: si puedes, dale riego de auxilio en las semanas secas o asegura la cosecha.")
+        elif otros and v != "conviene":
+            consejos.append("Mejor considera " + " o ".join(f"{nombre(x['c'])} (le alcanza en {en_10(x['p_rec'])} de cada 10 años)" for x in otros) + ".")
+        if not corte:
+            consejos.append(f"Siembra cuando las lluvias ya hayan entrado parejo (normalmente cerca del {clima['inicio']}).")
+    else:
+        v = None
+        titulo = f"¿Qué conviene sembrar en {mun}? · temporal {temporada}"
+        mejores = [x for x in sorted(ev.values(), key=orden, reverse=True) if x["v"] == "conviene"][:3]
+        frase = ("Lo que mejor aguanta la lluvia de tu zona: " + ", ".join(nombre(x["c"]) for x in mejores) + "."
+                 if mejores else "Este temporal ningún cultivo tiene la lluvia asegurada; considera riego de apoyo.")
+    if m.get("suelo_aviso"):
+        avisos.append(m["suelo_aviso"])
+
+    realidad = None
+    if simular and clima.get("realidad"):
+        x = clima["realidad"]
+        realidad = f"Lo que pasó en {simular}: llovieron {x['lluvia_real_mm']} mm (lo normal eran {clima['clim']})."
+        if cultivo:
+            realidad += f" Al {nombre(cultivo)} {'sí' if x['agua_suficiente'][nombre(cultivo)] else 'no'} le alcanzó para buena cosecha."
+        secos = meses_secos(clima.get("obs_mes") or {}, clima.get("clim_mes") or {}, MESES[corte:])  # sin repetir los ya avisados
+        if secos:
+            realidad += " " + aviso_seco(secos)
+    return {"titulo": titulo, "veredicto": v, "etiqueta": VEREDICTO_CORTO.get(v), "frase": frase,
+            "contexto": contexto, "consejos": consejos, "avisos": avisos, "realidad": realidad,
+            "simulacion": f"Simulación: como si fuera {CORTES[corte]} de {simular}" if simular else None}
 
 
 def describir(e):
@@ -276,7 +365,7 @@ def redactar(pregunta, analisis):
 def chat(mensaje, pendiente="", fase=None, simular=None, corte=0):
     pregunta = f"{pendiente} {mensaje}".strip()
     d, con_bedrock = interpretar(pregunta)
-    salida = {"respuesta": None, "detalle": None, "pendiente": "", "bedrock": con_bedrock, "fuente": None}
+    salida = {"respuesta": None, "tarjeta": None, "detalle": None, "pendiente": "", "bedrock": con_bedrock, "fuente": None}
     if not d["municipio"]:
         salida.update(respuesta="¿De qué municipio de Morelos eres?", pendiente=pregunta)
         return salida
@@ -284,11 +373,16 @@ def chat(mensaje, pendiente="", fase=None, simular=None, corte=0):
         salida.update(respuesta=d["aclaracion"], pendiente=pregunta)
         return salida
 
-    analisis, salida["fuente"] = analizar(d["municipio"], d["cultivo"], fase, simular, corte)
+    analisis, salida["fuente"], tarjeta = analizar(d["municipio"], d["cultivo"], fase, simular, corte)
     if d.get("otro"):
         analisis = f"De {d['otro']} no tengo datos de agua; esto es lo que sí puedo comparar.\n\n" + analisis
+        if tarjeta:
+            tarjeta["avisos"].insert(0, f"De {d['otro']} no tengo datos de agua; te muestro lo que sí puedo comparar.")
     if d.get("riego"):
         analisis += "\n\nOjo: esto solo considera la lluvia (temporal), no tu riego."
+        if tarjeta:
+            tarjeta["avisos"].append("Esto solo considera la lluvia (temporal), no tu riego.")
+    salida["tarjeta"] = tarjeta
     salida["detalle"] = analisis
     if con_bedrock:
         try:

@@ -372,9 +372,9 @@ SUELOS = (pd.read_csv(RUTA_SUELO, dtype={"cvegeo": str}, encoding="utf-8").set_i
           if RUTA_SUELO.exists() else None)
 
 NOTA_TEXTURA = {
-    "gruesa": "es arenoso: drena rápido y guarda poca agua",
+    "gruesa": "es arenoso: suele drenar rápido y retener poca agua",
     "media": "es de textura media: en general equilibra bien agua y aire",
-    "fina": "es arcilloso: guarda bien el agua, pero puede encharcarse",
+    "fina": "es arcilloso: suele retener bien el agua, pero puede encharcarse",
 }
 AVISO_CULTIVO = {
     ("cacahuate", "fina"): "Al cacahuate le cuesta en suelo arcilloso y se pierden vainas al cosechar.",
@@ -407,8 +407,8 @@ def nota_suelo(municipio, cultivo=None):
     if s["predominio_suelo_grueso_o_somero"]:
         partes = [f"{s['pct_somero']:.0f}% es tierra delgada (roca a menos de 50 cm)" if s["pct_somero"] >= 5 else "",
                   f"{s['pct_grueso']:.0f}% es tierra arenosa" if s["pct_grueso"] >= 5 else ""]
-        texto += (f" Ojo: {' y '.join(p for p in partes if p)}. Ese tipo de tierra guarda poca agua; "
-                  "si viene una canícula o racha seca, el cultivo la resiente antes.")
+        texto += (f" Ojo: {' y '.join(p for p in partes if p)}. Ese tipo de tierra suele retener poca agua; "
+                  "en una canícula o racha seca, el cultivo puede resentirla antes.")
     for aviso in (AVISO_SUELO.get(s["suelo_1"]), AVISO_CULTIVO.get((cultivo, textura))):
         if aviso:
             texto += " " + aviso
