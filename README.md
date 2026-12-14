@@ -7,7 +7,7 @@
 | Recurso | Enlace |
 |---|---|
 | 🌐 **Aplicación web (demo en línea)** | [Probar AgroCopilot](https://main.d275dv9992l57t.amplifyapp.com) |
-| 🎥 **Video de demostración** | _(enlace)_ |
+| 🎥 **Video de demostración** | [Ver video](https://youtu.be/yw6urhdLmgU) |
 | 🗂️ **Repositorio de datos e investigación** | [recopilacion-datos-hakaton](https://github.com/AAGM1/recopilacion-datos-hakaton) |
 
 ---
