@@ -198,4 +198,4 @@ La web se sube a Amplify con `web/index.html` apuntando a la URL de la API.
 
 - **Axel Guzmán** ([@AAGM1](https://github.com/AAGM1)): datos, modelo, infraestructura en AWS
 - **Walberto Lara** ([@walbertoLara](https://github.com/walbertoLara)): intérprete con Bedrock, glosario de modismos, suelo y calendario
-- **salgadoderek5**: _(rol)_
+- **Derek Salgado** ([@salgadoderek5](https://github.com/salgadoderek5)): administración de la cuenta de AWS (SageMaker, roles y permisos IAM del equipo), investigación de los servicios de AWS y de las fuentes de datos, apoyo en la definición del problema; presentación en video
