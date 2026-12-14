@@ -7,7 +7,7 @@ from copiloto import chat, temporada_objetivo
 FASES = {"Sin pronóstico": None, "Viene El Niño": "nino", "Viene La Niña": "nina", "Neutral": "neutral"}
 PROXIMA = f"Próxima ({temporada_objetivo()})"
 FECHAS = {"1 de enero (antes)": 0, "1 de julio": 1, "1 de agosto": 2, "1 de septiembre": 3}
-TEMPORADAS = {PROXIMA: None, **{f"Simular {a}": a for a in range(2025, 2009, -1)}}
+TEMPORADAS = {PROXIMA: None, **{f"Simular {a}": a for a in range(2026, 2009, -1)}}
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("green")
