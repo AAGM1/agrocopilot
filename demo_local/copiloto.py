@@ -165,7 +165,7 @@ def consultar(municipio, cultivo, fase_nino=None, hoy=None, simular=None, corte=
             return {"error": f"No tengo la lluvia de {simular} en {municipio}."}
         clima.update(corte=corte, temporal={"clim": cm, "obs": obs}, fase=fase_nino)
         meses = temporal.MESES[:corte]
-        info_corte = {"corte": corte, "fecha_consulta": temporal.CORTES[corte],
+        info_corte = {"corte": corte, "fecha_consulta": temporal.CORTES[corte], "fuente_lluvia": obs["fuente"],
                       "lluvia_ya": sum(obs[m] for m in meses), "lluvia_normal_ya": sum(cm[m] for m in meses)}
 
     principal = evaluar_cultivo(cultivo, clima, cvegeo)
@@ -217,7 +217,21 @@ def consultar(municipio, cultivo, fase_nino=None, hoy=None, simular=None, corte=
                 "fase_nino_real": "El Niño" if fase_real >= 0.5 else ("La Niña" if fase_real <= -0.5 else "neutral"),
                 "agua_suficiente": {NOMBRES[c]: bool(lluvia_real >= REQ.loc[c, "agua_recomendada_mm"])
                                     for c in REQ.index},
+                "fuente": "estaciones CONAGUA",
             }
+        else:  # año sin CLICOM (2026): lo que pasó según CHIRPS
+            import temporal
+            _, o = temporal.lluvia_municipio(mun, simular)
+            if o:
+                lluvia_real = sum(o[m] for m in temporal.MESES)
+                resultado["realidad"] = {
+                    "inicio_lluvias_real": None, "inicio_dentro_del_rango": None,
+                    "lluvia_real_mm": int(lluvia_real),
+                    "fase_nino_real": temporal.FASE_RECIENTE.get(simular, "sin dato"),
+                    "agua_suficiente": {NOMBRES[c]: bool(lluvia_real >= REQ.loc[c, "agua_recomendada_mm"])
+                                        for c in REQ.index},
+                    "fuente": o["fuente"],
+                }
     return resultado
 
 
@@ -259,7 +273,7 @@ def responder(r):
         texto += f" (La probabilidad de juntar el mínimo de agua es de {c['prob_agua_minima']:.0%}, con menor rendimiento.)"
 
     if r.get("corte"):
-        texto += (f"\n\nAl {r['fecha_consulta']} ya llovieron {r['lluvia_ya']:.0f} mm "
+        texto += (f"\n\nAl {r['fecha_consulta']} ya llovieron {r['lluvia_ya']:.0f} mm según {r['fuente_lluvia']} "
                   f"(lo normal a esa fecha: {r['lluvia_normal_ya']:.0f} mm). "
                   "Las probabilidades ya toman en cuenta esa lluvia.")
     mejores = [a for a in r["alternativas"] if a["prob_agua_recomendada"] > c["prob_agua_recomendada"]]
@@ -295,7 +309,8 @@ def responder(r):
         suficiente = x["agua_suficiente"][c_nombre]
         texto += (f"\n\n----- LO QUE PASÓ EN REALIDAD EN {r['temporada'].split()[-1]} -----\n"
                   f"Fase de El Niño ese verano: {x['fase_nino_real']}.\n"
-                  f"Lluvia real del temporal: {x['lluvia_real_mm']} mm (lo típico eran {r['lluvia_tipica_mm']} mm).\n")
+                  f"Lluvia real del temporal: {x['lluvia_real_mm']} mm (lo típico eran {r['lluvia_tipica_mm']} mm; "
+                  f"fuente: {x.get('fuente', 'estaciones CONAGUA')}).\n")
         if x["inicio_lluvias_real"]:
             dentro = "dentro" if x["inicio_dentro_del_rango"] else "FUERA"
             texto += f"Inicio real de lluvias: {x['inicio_lluvias_real']} ({dentro} del rango que se le dio).\n"
@@ -349,44 +364,55 @@ def chat_local(mensaje, fase_nino=None, simular=None, corte=0):
     return analizar(municipio.title(), cultivo, fase_nino, simular, corte)
 
 
-# ---------- Suelo predominante (INEGI, edafología 1:250,000 Serie II) ----------
-RUTA_SUELO = RUTA / "suelo_morelos.csv"
-SUELOS = pd.read_csv(RUTA_SUELO, dtype={"cvegeo": str}, encoding="utf-8-sig") if RUTA_SUELO.exists() else None
+# ---------- Suelo en zonas de temporal (INEGI edafología 1:250,000 Serie II + USV Serie VIII) ----------
+# Informativo: en pruebas fuera de muestra contra el SIAP el suelo no mejoró la predicción,
+# así que NO cambia la probabilidad ni el veredicto, que son por lluvia.
+RUTA_SUELO = RUTA / "suelo_temporal_morelos.csv"
+SUELOS = (pd.read_csv(RUTA_SUELO, dtype={"cvegeo": str}, encoding="utf-8").set_index("cvegeo")
+          if RUTA_SUELO.exists() else None)
 
 NOTA_TEXTURA = {
-    "GRUESA": "es arenoso: drena rápido y guarda poca agua, así que las sequías cortas pegan más",
-    "MEDIA": "es de textura media: en general equilibra bien agua y aire",
-    "FINA": "es arcilloso: guarda bien el agua, pero puede encharcarse",
+    "gruesa": "es arenoso: drena rápido y guarda poca agua",
+    "media": "es de textura media: en general equilibra bien agua y aire",
+    "fina": "es arcilloso: guarda bien el agua, pero puede encharcarse",
 }
 AVISO_CULTIVO = {
-    ("cacahuate", "FINA"): "Al cacahuate le cuesta en suelo arcilloso y se pierden vainas al cosechar.",
-    ("jitomate", "FINA"): "Cuiden el drenaje, el jitomate no aguanta encharcamientos.",
-    ("frijol", "FINA"): "Cuiden el drenaje, el frijol no aguanta encharcamientos.",
+    ("cacahuate", "fina"): "Al cacahuate le cuesta en suelo arcilloso y se pierden vainas al cosechar.",
+    ("jitomate", "fina"): "Cuiden el drenaje, el jitomate no aguanta encharcamientos.",
+    ("frijol", "fina"): "Cuiden el drenaje, el frijol no aguanta encharcamientos.",
 }
 AVISO_SUELO = {
-    "LEPTOSOL": "Suele ser delgado o pedregoso; revisen la profundidad antes de sembrar.",
-    "DURISOL": "Puede tener una capa endurecida que frena las raíces.",
-    "CALCISOL": "Suele tener mucha cal; conviene un análisis de suelo.",
+    "Leptosol": "El leptosol suele ser delgado o pedregoso; revisen la profundidad antes de sembrar.",
+    "Durisol": "El durisol puede tener una capa endurecida que frena las raíces.",
+    "Calcisol": "El calcisol suele tener mucha cal; conviene un análisis de suelo.",
 }
 
 
 def nota_suelo(municipio, cultivo=None):
-    """Texto sobre el suelo predominante. No cambia el veredicto, que es por lluvia."""
+    """Texto sobre el suelo donde se siembra de temporal. No cambia el veredicto."""
     if SUELOS is None:
         return ""
     asignadas = MAPA[MAPA["mun_norm"] == resolver_municipio(municipio)]
     if asignadas.empty:
         return ""
-    filas = SUELOS[SUELOS["cvegeo"] == asignadas["cvegeo"].iloc[0]]
-    if filas.empty:
+    cve = str(asignadas["cvegeo"].iloc[0]).zfill(5)
+    if cve not in SUELOS.index:
         return ""
-    s = filas.sort_values("porcentaje", ascending=False).iloc[0]
-    texto = (f"\n\nSuelo predominante: {s['suelo'].title()} ({s['porcentaje']:.0f}% del área mapeada). "
-             f"Ahí {NOTA_TEXTURA.get(s['textura'], 'no hay dato de textura')}.")
-    for aviso in (AVISO_SUELO.get(s["suelo"]), AVISO_CULTIVO.get((cultivo, s["textura"]))):
+    s = SUELOS.loc[cve]
+    donde = "en las tierras de temporal del municipio" if s["mascara"] == "temporal" else "en el municipio"
+    textura = max(NOTA_TEXTURA, key=lambda t: s[f"pct_textura_{t}"])
+    texto = (f"\n\nSuelo {donde}: predomina {s['suelo_1']} ({s['pct_suelo_1']:.0f}%), "
+             f"seguido de {s['suelo_2']} ({s['pct_suelo_2']:.0f}%). "
+             f"Mayormente {NOTA_TEXTURA[textura]}.")
+    if s["predominio_suelo_grueso_o_somero"]:
+        partes = [f"{s['pct_somero']:.0f}% es tierra delgada (roca a menos de 50 cm)" if s["pct_somero"] >= 5 else "",
+                  f"{s['pct_grueso']:.0f}% es tierra arenosa" if s["pct_grueso"] >= 5 else ""]
+        texto += (f" Ojo: {' y '.join(p for p in partes if p)}. Ese tipo de tierra guarda poca agua; "
+                  "si viene una canícula o racha seca, el cultivo la resiente antes.")
+    for aviso in (AVISO_SUELO.get(s["suelo_1"]), AVISO_CULTIVO.get((cultivo, textura))):
         if aviso:
             texto += " " + aviso
-    return texto + " Es un dato del municipio, no de tu parcela (INEGI 1:250,000)."
+    return texto + " Es un dato regional (INEGI 1:250,000), no de tu parcela, y no cambia la probabilidad de lluvia."
 
 
 # ---------- Calendario de siembra ----------

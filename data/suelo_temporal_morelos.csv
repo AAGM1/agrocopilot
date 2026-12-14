@@ -1,0 +1,37 @@
+cvegeo,municipio,mascara,ha_temporal,suelo_1,pct_suelo_1,suelo_2,pct_suelo_2,suelo_3,pct_suelo_3,pct_textura_fina,pct_textura_media,pct_textura_gruesa,pct_grueso,pct_somero,pct_grueso_o_somero,pct_pedregoso,predominio_suelo_grueso_o_somero,fuente
+17001,Amacuzac,temporal,3456.7,Phaeozem,42.2,Vertisol,26.2,Cambisol,16.0,39.0,61.0,0.0,5.3,2.5,7.9,57.1,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17002,Atlatlahucan,temporal,1247.4,Arenosol,49.9,Andosol,25.6,Regosol,21.4,0.0,28.7,71.3,71.3,1.7,73.0,93.2,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17003,Axochiapan,temporal,4325.5,Vertisol,69.3,Durisol,14.6,Regosol,8.6,60.4,39.6,0.0,1.1,22.0,23.2,87.6,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17004,Ayala,temporal,6631.4,Vertisol,30.1,Phaeozem,26.0,Leptosol,16.6,43.2,56.8,0.0,13.9,36.4,50.3,44.9,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17005,Coatlán del Río,temporal,2672.3,Vertisol,46.2,Phaeozem,26.6,Regosol,19.2,77.1,22.9,0.0,11.4,15.6,27.1,76.3,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17006,Cuautla,temporal,2382.7,Vertisol,34.3,Andosol,17.7,Regosol,13.6,54.3,32.0,13.6,23.1,12.4,35.5,51.5,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17007,Cuernavaca,temporal,3484.1,Phaeozem,36.8,Luvisol,22.6,Leptosol,13.7,5.0,95.0,0.0,0.0,27.0,27.0,0.0,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17008,Emiliano Zapata,temporal,171.4,Vertisol,40.5,Leptosol,39.6,Phaeozem,19.9,57.4,42.6,0.0,0.0,41.5,41.5,57.4,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17009,Huitzilac,temporal,4409.3,Andosol,65.3,Leptosol,19.4,Umbrisol,9.4,0.0,100.0,0.0,0.0,54.7,54.7,0.0,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17010,Jantetelco,temporal,6135.2,Vertisol,72.6,Arenosol,11.1,Regosol,8.7,81.4,4.2,14.4,19.8,2.9,22.7,95.9,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17011,Jiutepec,municipio completo,0.3,Leptosol,45.3,Phaeozem,38.5,Vertisol,13.4,6.3,93.7,0.0,0.0,48.7,48.7,0.0,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17012,Jojutla,temporal,2014.1,Vertisol,34.6,Phaeozem,24.5,Regosol,23.9,55.8,38.8,5.4,20.7,11.9,32.6,0.0,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17013,Jonacatepec de Leandro Valle,temporal,5481.4,Vertisol,40.6,Durisol,35.7,Regosol,8.9,38.9,56.8,4.2,11.0,41.9,52.9,91.7,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17014,Mazatepec,temporal,2076.1,Phaeozem,30.8,Calcisol,26.6,Vertisol,17.4,14.3,76.0,9.8,1.7,19.4,21.0,72.7,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17015,Miacatlán,temporal,3090.7,Phaeozem,37.7,Leptosol,32.5,Vertisol,20.8,27.2,60.9,11.9,0.1,45.4,45.5,0.0,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17016,Ocuituco,temporal,7022.5,Andosol,52.9,Durisol,15.9,Vertisol,11.7,29.3,69.1,1.7,9.8,21.8,31.5,37.4,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17017,Puente de Ixtla,temporal,6825.8,Phaeozem,47.9,Regosol,28.5,Kastañozem,10.3,7.9,74.4,17.6,10.3,25.1,35.4,13.7,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17018,Temixco,temporal,2780.7,Phaeozem,51.4,Durisol,19.5,Leptosol,17.8,18.1,81.2,0.6,0.0,37.6,37.6,0.0,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17019,Tepalcingo,temporal,8711.1,Leptosol,32.1,Vertisol,32.1,Phaeozem,16.3,40.1,59.9,0.0,10.5,44.9,55.4,62.6,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17020,Tepoztlán,temporal,3618.0,Phaeozem,48.0,Leptosol,23.9,Andosol,12.4,25.0,75.0,0.0,0.0,34.2,34.2,0.0,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17021,Tetecala,temporal,1190.6,Vertisol,49.1,Phaeozem,22.5,Regosol,12.1,81.6,18.4,0.0,12.1,9.9,22.0,89.2,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17022,Tetela del Volcán,temporal,3751.4,Andosol,64.3,Leptosol,21.6,Regosol,10.1,0.0,100.0,0.0,10.1,21.6,31.7,96.2,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17023,Tlalnepantla,temporal,4645.6,Andosol,54.7,Leptosol,17.5,Phaeozem,17.4,0.0,99.1,0.9,10.2,50.3,60.5,44.2,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17024,Tlaltizapán de Zapata,temporal,1471.0,Phaeozem,34.4,Kastañozem,21.0,Vertisol,16.6,33.8,50.5,15.8,0.0,29.4,29.4,47.5,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17025,Tlaquiltenango,temporal,7579.9,Leptosol,65.8,Chernozem,10.8,Phaeozem,9.0,7.8,90.5,1.6,1.8,68.7,70.5,17.1,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17026,Tlayacapan,temporal,1342.9,Andosol,76.0,Phaeozem,13.8,Regosol,8.7,0.0,100.0,0.0,0.0,23.4,23.4,66.6,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17027,Totolapan,temporal,1676.8,Andosol,42.5,Leptosol,29.3,Regosol,22.4,0.0,100.0,0.0,22.4,44.4,66.7,40.2,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17028,Xochitepec,temporal,719.3,Regosol,46.1,Phaeozem,21.5,Vertisol,21.0,21.6,1.5,76.9,0.0,57.6,57.6,7.5,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17029,Yautepec,temporal,3568.6,Phaeozem,35.0,Vertisol,30.1,Leptosol,18.4,56.1,43.6,0.3,0.3,21.9,22.2,29.6,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17030,Yecapixtla,temporal,12936.0,Vertisol,28.8,Regosol,25.0,Andosol,17.5,43.8,39.0,17.2,26.6,15.5,42.1,78.4,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17031,Zacatepec,temporal,195.2,Regosol,60.0,Phaeozem,25.0,Vertisol,15.0,0.0,0.0,100.0,0.0,60.0,60.0,0.0,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17032,Zacualpan de Amilpas,temporal,2937.6,Regosol,38.7,Arenosol,29.9,Leptosol,13.5,0.8,69.3,29.9,68.6,13.5,82.1,55.7,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17033,Temoac,temporal,2314.1,Arenosol,33.9,Vertisol,32.2,Regosol,20.8,50.6,15.4,33.9,54.7,3.9,58.6,84.6,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17034,Coatetelco,temporal,2386.6,Regosol,54.6,Phaeozem,24.0,Vertisol,14.4,1.9,7.1,91.0,0.0,55.6,55.6,7.1,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17035,Xoxocotla,temporal,2422.0,Regosol,59.1,Phaeozem,25.1,Vertisol,15.8,1.5,0.0,98.5,0.0,59.1,59.1,1.4,True,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
+17036,Hueyapan,temporal,1513.5,Andosol,67.0,Leptosol,29.8,Regosol,2.6,0.0,100.0,0.0,2.6,29.8,32.4,95.6,False,INEGI Edafologia Serie II 1:250k + USV Serie VIII (temporal) + Marco Geoestadistico 2025
